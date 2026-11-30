@@ -1,6 +1,6 @@
 global:
   registry: ghcr.io/dapr
-  tag: '1.18.10'
+  tag: '1.18.11'
   dnsSuffix: ".cluster.local"
   logAsJson: false
   imagePullPolicy: IfNotPresent
