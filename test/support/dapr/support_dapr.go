@@ -5,8 +5,6 @@ import (
 	"strconv"
 	"strings"
 
-	"k8s.io/utils/ptr"
-
 	"k8s.io/apimachinery/pkg/runtime"
 
 	netv1 "k8s.io/api/networking/v1"
@@ -29,6 +27,9 @@ import (
 const (
 	TestAppPort        = 8080
 	TestAppServicePort = 80
+
+	appLabelKey         = "app"
+	annotationValueTrue = "true"
 )
 
 func DeployTestApp(t support.Test, name string, namespace string) {
@@ -75,7 +76,7 @@ func DeployTestApp(t support.Test, name string, namespace string) {
 			t.Ctx(),
 			name,
 			metav1.DeleteOptions{
-				PropagationPolicy: ptr.To(metav1.DeletePropagationForeground),
+				PropagationPolicy: new(metav1.DeletePropagationForeground),
 			},
 		)
 
@@ -97,21 +98,21 @@ func DeployTestApp(t support.Test, name string, namespace string) {
 		t.Ctx(),
 		appsv1ac.Deployment(name, namespace).
 			WithLabels(map[string]string{
-				"app": name,
+				appLabelKey: name,
 			}).
 			WithSpec(appsv1ac.DeploymentSpec().
 				WithSelector(metav1ac.LabelSelector().WithMatchLabels(map[string]string{
-					"app": name,
+					appLabelKey: name,
 				})).
 				WithTemplate(corev1ac.PodTemplateSpec().
 					WithLabels(map[string]string{
-						"app": name,
+						appLabelKey: name,
 					}).
 					WithAnnotations(map[string]string{
 						"dapr.io/app-id":             name,
 						"dapr.io/app-port":           strconv.Itoa(TestAppPort),
-						"dapr.io/enabled":            "true",
-						"dapr.io/enable-api-logging": "true",
+						"dapr.io/enabled":            annotationValueTrue,
+						"dapr.io/enable-api-logging": annotationValueTrue,
 					}).
 					WithSpec(corev1ac.PodSpec().
 						WithContainers(corev1ac.Container().
@@ -148,7 +149,7 @@ func DeployTestApp(t support.Test, name string, namespace string) {
 		t.Ctx(),
 		corev1ac.Service(name, namespace).
 			WithLabels(map[string]string{
-				"app": name,
+				appLabelKey: name,
 			}).
 			WithSpec(corev1ac.ServiceSpec().
 				WithPorts(corev1ac.ServicePort().
@@ -157,7 +158,7 @@ func DeployTestApp(t support.Test, name string, namespace string) {
 					WithPort(TestAppServicePort).
 					WithTargetPort(intstr.FromInt32(TestAppPort))).
 				WithSelector(map[string]string{
-					"app": name,
+					appLabelKey: name,
 				}).
 				WithSessionAffinity(corev1.ServiceAffinityNone).
 				WithPublishNotReadyAddresses(false)),
@@ -192,7 +193,7 @@ func DeployTestApp(t support.Test, name string, namespace string) {
 		t.Ctx(),
 		netv1ac.Ingress(name, namespace).
 			WithAnnotations(map[string]string{
-				"nginx.ingress.kubernetes.io/use-regex":      "true",
+				"nginx.ingress.kubernetes.io/use-regex":      annotationValueTrue,
 				"nginx.ingress.kubernetes.io/rewrite-target": "/$2",
 			}).
 			WithSpec(netv1ac.IngressSpec().

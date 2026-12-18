@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"os"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -130,8 +131,8 @@ func With(t *testing.T) Test {
 
 		allerr := make([]error, 0)
 
-		for i := len(answer.cleanup) - 1; i >= 0; i-- {
-			objects := answer.cleanup[i]()
+		for _, v := range slices.Backward(answer.cleanup) {
+			objects := v()
 
 			for i := range objects {
 				err := runCleanup(answer, objects[i])
