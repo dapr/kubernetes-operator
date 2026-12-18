@@ -6,6 +6,7 @@ linters:
   disable:
     - depguard
     - exhaustruct
+    - exhaustruct_v5
     - gochecknoglobals
     - godox
     - ireturn
@@ -38,6 +39,11 @@ linters:
         - ^len\.
         - ^strings\.SplitN$
         - ^make$
+    modernize:
+      disable:
+        # embedlit rewrites struct literals to set the fields of an embedded struct
+        # directly. That form hides which embedded type a field belongs to.
+        - embedlit
     nlreturn:
       block-size: 2
     revive:
