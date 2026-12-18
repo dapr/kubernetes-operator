@@ -3,8 +3,6 @@ package olm
 import (
 	"fmt"
 
-	"k8s.io/utils/ptr"
-
 	"k8s.io/apimachinery/pkg/runtime"
 
 	"github.com/dapr/kubernetes-operator/test/support"
@@ -52,7 +50,7 @@ func DeployOperator(test support.Test, ns *corev1.Namespace, image string) {
 			test.Ctx(),
 			og.Name,
 			metav1.DeleteOptions{
-				PropagationPolicy: ptr.To(metav1.DeletePropagationForeground),
+				PropagationPolicy: new(metav1.DeletePropagationForeground),
 			},
 		)
 

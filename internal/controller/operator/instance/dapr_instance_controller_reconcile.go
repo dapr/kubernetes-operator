@@ -21,6 +21,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 
 	"github.com/dapr/kubernetes-operator/pkg/controller"
@@ -35,6 +36,12 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/log"
 
 	daprApi "github.com/dapr/kubernetes-operator/api/operator/v1alpha1"
+)
+
+const (
+	// chartValueRunAsNonRoot is the chart value that makes a control plane service run as a non-root user.
+	chartValueRunAsNonRoot = "runAsNonRoot"
+	chartValueTrue         = "true"
 )
 
 func (r *Reconciler) reconciliationRequest(res *daprApi.DaprInstance) (ReconciliationRequest, error) {
@@ -52,11 +59,11 @@ func (r *Reconciler) reconciliationRequest(res *daprApi.DaprInstance) (Reconcili
 			chartDir:    r.helmOptions.ChartsDir,
 			ChartValues: make(map[string]any),
 			chartOverrides: map[string]any{
-				"dapr_operator":         map[string]any{"runAsNonRoot": "true"},
-				"dapr_placement":        map[string]any{"runAsNonRoot": "true"},
-				"dapr_sentry":           map[string]any{"runAsNonRoot": "true"},
-				"dapr_dashboard":        map[string]any{"runAsNonRoot": "true"},
-				"dapr_sidecar_injector": map[string]any{"runAsNonRoot": true},
+				"dapr_operator":         map[string]any{chartValueRunAsNonRoot: chartValueTrue},
+				"dapr_placement":        map[string]any{chartValueRunAsNonRoot: chartValueTrue},
+				"dapr_sentry":           map[string]any{chartValueRunAsNonRoot: chartValueTrue},
+				"dapr_dashboard":        map[string]any{chartValueRunAsNonRoot: chartValueTrue},
+				"dapr_sidecar_injector": map[string]any{chartValueRunAsNonRoot: true},
 			},
 		},
 	}
@@ -149,8 +156,8 @@ func (r *Reconciler) Cleanup(ctx context.Context, res *daprApi.DaprInstance) err
 	l.Info("Cleanup", "resource", rr.NamespacedName.String())
 
 	// Cleanup leftovers if needed
-	for i := len(r.actions) - 1; i >= 0; i-- {
-		if err := r.actions[i].Cleanup(ctx, &rr); err != nil {
+	for _, v := range slices.Backward(r.actions) {
+		if err := v.Cleanup(ctx, &rr); err != nil {
 			return fmt.Errorf("failure running cleanup action: %w", err)
 		}
 	}
