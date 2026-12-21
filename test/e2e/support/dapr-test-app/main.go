@@ -100,10 +100,14 @@ func main() {
 	r.HandleFunc("/write", writeHandler).Methods("POST")
 	r.HandleFunc("/read", readHandler).Methods("GET")
 	r.HandleFunc("/health/readiness", func(w http.ResponseWriter, r *http.Request) {
-		_ = json.NewEncoder(w).Encode(map[string]bool{"ok": true})
+		if err := json.NewEncoder(w).Encode(map[string]bool{"ok": true}); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+		}
 	})
 	r.HandleFunc("/health/liveness", func(w http.ResponseWriter, r *http.Request) {
-		_ = json.NewEncoder(w).Encode(map[string]bool{"ok": true})
+		if err := json.NewEncoder(w).Encode(map[string]bool{"ok": true}); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+		}
 	})
 
 	http.Handle("/", r)
