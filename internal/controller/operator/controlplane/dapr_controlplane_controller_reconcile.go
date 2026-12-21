@@ -20,6 +20,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 
 	"github.com/dapr/kubernetes-operator/pkg/conditions"
@@ -111,8 +112,8 @@ func (r *Reconciler) Cleanup(ctx context.Context, res *daprApi.DaprControlPlane)
 	l.Info("Cleanup", "resource", rr.NamespacedName.String())
 
 	// Cleanup leftovers if needed
-	for i := len(r.actions) - 1; i >= 0; i-- {
-		if err := r.actions[i].Cleanup(ctx, &rr); err != nil {
+	for _, v := range slices.Backward(r.actions) {
+		if err := v.Cleanup(ctx, &rr); err != nil {
 			return fmt.Errorf("failure running cleanup action: %w", err)
 		}
 	}
